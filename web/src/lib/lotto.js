@@ -3,10 +3,16 @@
 // so a price or jackpot change is a one-line edit here.
 
 // ---------------- Game rules ----------------
+export const MIN_NUMBER = 1
 export const MAX_NUMBER = 58 // numbers go from 1 to 58
 export const PICK = 6 // 6 numbers per ticket and per draw
 export const TICKET_PRICE = 25 // ₱ per play (PCSO price since Feb 1, 2026)
 export const JACKPOT_MIN = 75_000_000 // ₱ minimum 6/58 jackpot since Feb 1, 2026
+
+export const MIN_AGE = 18 // "Must be 18+" line
+
+/** Numbers on the floating balls on the landing page (Main.dc.html). */
+export const HERO_BALL_NUMBERS = [7, 21, 42, 14, 58, 35]
 
 // ---------------- Draw schedule ----------------
 export const DRAWS_PER_WEEK = 3 // Tue, Fri, Sun

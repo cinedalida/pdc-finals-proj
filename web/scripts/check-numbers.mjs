@@ -10,6 +10,16 @@ function check(name, fn) {
 
 check('ticket price is ₱25', () => assert.equal(L.TICKET_PRICE, 25))
 check('minimum jackpot is ₱75,000,000', () => assert.equal(L.JACKPOT_MIN, 75_000_000))
+check('numbers 1..58, 6 per ticket, 18+', () => {
+  assert.equal(L.MIN_NUMBER, 1)
+  assert.equal(L.MAX_NUMBER, 58)
+  assert.equal(L.PICK, 6)
+  assert.equal(L.MIN_AGE, 18)
+})
+check('landing hero balls are valid lotto numbers', () => {
+  assert.deepEqual(L.HERO_BALL_NUMBERS, [7, 21, 42, 14, 58, 35])
+  assert.ok(L.HERO_BALL_NUMBERS.every((n) => n >= L.MIN_NUMBER && n <= L.MAX_NUMBER))
+})
 check('C(58,6) = 40,475,358', () => assert.equal(L.TOTAL_COMBOS, 40_475_358))
 check('jackpot odds 1 in 40,475,358', () => assert.equal(Math.round(L.theoreticalOdds(6)), 40_475_358))
 check('expected spend ₱1,011,883,950', () => {

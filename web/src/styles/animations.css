@@ -42,6 +42,12 @@
 @keyframes lcRiseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 .lc-intro-dot{animation:lcIntroBounce 1.2s ease-in-out infinite}
 .lc-hero-in{animation:lcRiseIn .7s 3.5s both}
+/* START NOW lift. The shadow lives here (not inline) so the hover shadow can apply. */
+.lc-cta{box-shadow:0 8px 0 var(--lc-red-shadow);transition:transform .15s,box-shadow .15s}
+.lc-cta:hover,.lc-cta:focus-visible{transform:translateY(-2px);box-shadow:0 10px 0 var(--lc-red-shadow)}
+@media (prefers-reduced-motion: reduce){
+  .lc-cta{transition:none}
+}
 
 @media (prefers-reduced-motion: reduce){
   [class*="lc-"]{animation:none !important}
