@@ -1,0 +1,50 @@
+/* LuckCheck design tokens (PRD "Visual design", values from .docs/design) */
+:root {
+  /* Brand */
+  --lc-blue: #0038a8;
+  --lc-blue-dark: #002a80;
+  --lc-blue-deep: #001f5c;
+  --lc-red: #ce1126;
+  --lc-red-dark: #8a0b19;
+  --lc-red-shadow: #9a0c1c;
+  --lc-yellow: #fcd116;
+  --lc-green: #009b48;
+  --lc-green-text: #007a3d;
+  --lc-white: #ffffff;
+
+  /* Reality-check (lose) page */
+  --lc-reality-bg: #f6f7fa;
+  --lc-reality-ink: #10204a;
+
+  /* Supporting inks from the mockups */
+  --lc-ink-muted: #4a5578;
+  --lc-ink-soft: #c9d3f0;
+  --lc-line: #c9d3f0;
+
+  /* Fonts */
+  --lc-font-display: 'Bowlby One', sans-serif;
+  --lc-font-body: Poppins, sans-serif;
+  --lc-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* Base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--lc-blue);
+  color: var(--lc-white);
+  font-family: var(--lc-font-body);
+}
+
+a {
+  color: var(--lc-yellow);
+}
+
+a:hover {
+  color: var(--lc-white);
+}
