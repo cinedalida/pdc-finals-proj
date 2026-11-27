@@ -99,7 +99,8 @@ export function roundTo(n, step) {
 export const EXPECTED_SPEND = expectedSpend() // ₱1,011,883,950
 export const YEARS_EVERY_DRAW = roundTo(yearsToJackpot(DRAWS_PER_YEAR), 1_000) // ≈ 259,000
 export const YEARS_EVERY_DAY = roundTo(yearsToJackpot(DAYS_PER_YEAR), 100) // ≈ 110,900
-export const ODDS_THREE_PLUS = Math.round(oddsAtLeast(3)) // ≈ 1 in 88
+export const SMALL_WIN_MIN = 3 // "3+ matches" counter on the lose screen
+export const ODDS_THREE_PLUS = Math.round(oddsAtLeast(SMALL_WIN_MIN)) // ≈ 1 in 88
 export const ODDS_MIN_SHOWN = 3 // the odds table shows k = 3..6
 
 // ---------------- Formatting ----------------

@@ -1,5 +1,14 @@
-// Site header from Main.dc.html: three-ball logo, wordmark, "How it works" button.
-export default function Header({ onHowItWorks, inert = false }) {
+// Site header from the design canvas: three-ball logo, wordmark, "How it works" button.
+// Landing (Main.dc.html) shows a help icon; the game pages (Play.dc.html) pass `play`,
+// which drops the icon and lets the lose screen recolor the bar and add a badge.
+export default function Header({
+  onHowItWorks,
+  inert = false,
+  play = false,
+  badge = false,
+  bg = 'var(--lc-blue-dark)',
+  line = 'var(--lc-yellow)',
+}) {
   return (
     <header
       inert={inert}
@@ -12,8 +21,9 @@ export default function Header({ onHowItWorks, inert = false }) {
         justifyContent: 'space-between',
         gap: 16,
         padding: '20px 5vw',
-        background: 'var(--lc-blue-dark)',
-        borderBottom: '6px solid var(--lc-yellow)',
+        background: bg,
+        borderBottom: `6px solid ${line}`,
+        color: 'var(--lc-white)',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -22,9 +32,24 @@ export default function Header({ onHowItWorks, inert = false }) {
           <div style={{ width: 18, height: 18, borderRadius: '50%', background: 'var(--lc-yellow)' }} />
           <div style={{ width: 18, height: 18, borderRadius: '50%', background: 'var(--lc-green)' }} />
         </div>
-        <div style={{ fontFamily: 'var(--lc-font-display)', fontSize: 28, letterSpacing: 0.5 }}>
+        <div style={{ fontFamily: 'var(--lc-font-display)', fontSize: 28, letterSpacing: play ? undefined : 0.5 }}>
           Luck<span style={{ color: 'var(--lc-yellow)' }}>Check</span>
         </div>
+        {badge && (
+          <div
+            style={{
+              marginLeft: 8,
+              padding: '6px 14px',
+              borderRadius: 999,
+              background: 'var(--lc-red)',
+              fontWeight: 800,
+              fontSize: 13,
+              letterSpacing: 2,
+            }}
+          >
+            REALITY CHECK
+          </div>
+        )}
       </div>
       <button
         type="button"
@@ -45,11 +70,13 @@ export default function Header({ onHowItWorks, inert = false }) {
           cursor: 'pointer',
         }}
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14" />
-          <path d="M12 17.5h.01" />
-        </svg>
+        {!play && (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14" />
+            <path d="M12 17.5h.01" />
+          </svg>
+        )}
         How it works
       </button>
     </header>

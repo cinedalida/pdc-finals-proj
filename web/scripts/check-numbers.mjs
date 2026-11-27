@@ -34,7 +34,16 @@ check('≈ 110,900 years, 1 ticket a day', () => assert.equal(L.YEARS_EVERY_DAY,
 check('ways for 3..6 matches = 442,000 / 19,890 / 312 / 1', () => {
   assert.deepEqual([3, 4, 5, 6].map(L.waysExactly), [442_000, 19_890, 312, 1])
 })
-check('3+ matches ≈ 1 in 88', () => assert.equal(L.ODDS_THREE_PLUS, 88))
+check('3+ matches ≈ 1 in 88', () => {
+  assert.equal(L.SMALL_WIN_MIN, 3)
+  assert.equal(L.ODDS_THREE_PLUS, 88)
+})
+check('game flow constants: 1,000 tries, 450 ms reveal, 3 draws a week', () => {
+  assert.equal(L.BULK_TRIES, 1_000)
+  assert.equal(L.REVEAL_MS, 450)
+  assert.equal(L.DRAWS_PER_WEEK, 3)
+  assert.equal(L.formatPeso(12 * L.TICKET_PRICE), '₱300')
+})
 check('odds table k=3..6 (1 in 92 / 2,035 / 129,729 / 40,475,358)', () => {
   assert.deepEqual(
     [3, 4, 5, 6].map((k) => L.formatOdds(L.theoreticalOdds(k))),
