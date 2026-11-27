@@ -6,3 +6,7 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+.Claude/
+.docs/
+node_modules/
+dist/

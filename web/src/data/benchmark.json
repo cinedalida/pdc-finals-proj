@@ -1,0 +1,32 @@
+{
+  "source": "README.md (Results) and python-app/scaling_results.csv",
+  "machine": {
+    "cpu": "Intel Core i5-13450HX",
+    "performanceCores": 6,
+    "efficiencyCores": 4,
+    "threads": 16,
+    "python": "3.14.3"
+  },
+  "timing": {
+    "draws": 5000000,
+    "repeats": 3,
+    "rows": [
+      { "method": "Sequential", "label": "Sequential", "workers": 1, "time": 9.47, "speedup": 1.0, "efficiency": 100 },
+      { "method": "Parallel", "label": "Parallel processes", "workers": 8, "time": 2.08, "speedup": 4.56, "efficiency": 57 },
+      { "method": "Threading", "label": "Threads", "workers": 8, "time": 9.55, "speedup": 0.99, "efficiency": 12 }
+    ]
+  },
+  "scaling": [
+    { "workers": 1, "time": 9.54, "speedup": 0.99, "efficiency": 99 },
+    { "workers": 2, "time": 4.8, "speedup": 1.97, "efficiency": 99 },
+    { "workers": 4, "time": 2.58, "speedup": 3.67, "efficiency": 92 },
+    { "workers": 8, "time": 2.06, "speedup": 4.6, "efficiency": 58 },
+    { "workers": 16, "time": 1.77, "speedup": 5.36, "efficiency": 34 }
+  ],
+  "odds": {
+    "draws": 20000000,
+    "workers": 8,
+    "ticket": [7, 14, 21, 28, 35, 42],
+    "hits": { "3": 218702, "4": 9919, "5": 162, "6": 1 }
+  }
+}
