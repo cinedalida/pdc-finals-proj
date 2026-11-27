@@ -55,9 +55,11 @@ const ballBase = {
   fontFamily: display,
   fontSize: 'clamp(14px, 4.5vw, 22px)',
 }
-const card = { padding: 22, borderRadius: 18 }
+// containerType lets the value text size itself to the card (cqi units below)
+const card = { padding: 22, borderRadius: 18, containerType: 'inline-size' }
 const cardLabel = { fontSize: 12, fontWeight: 800, letterSpacing: 1.5 }
-const cardValue = { fontFamily: display, fontSize: 34 }
+// Counter values: up to 34px, but shrink so a 10-digit value like 40,475,356 keeps clear of the card edge
+const cardValue = { fontFamily: display, fontSize: 'clamp(20px, 13.5cqi, 34px)', whiteSpace: 'nowrap' }
 // Cold facts: 34px as in the mockup; layout.css lowers --lc-fact-size where 3 columns get narrow
 const factValue = { fontFamily: display, fontSize: 'var(--lc-fact-size, 34px)' }
 const factText = { fontSize: 15, lineHeight: 1.5, color: '#3a4668' }
