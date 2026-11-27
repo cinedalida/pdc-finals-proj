@@ -1,7 +1,11 @@
 // Asserts web/src/lib/lotto.js against the PRD "Key numbers" table.
 // Run: npm run check:numbers
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import * as L from '../src/lib/lotto.js'
+import * as S from '../src/lib/sim.js'
+
+const bench = JSON.parse(fs.readFileSync(new URL('../src/data/benchmark.json', import.meta.url), 'utf8'))
 
 const checks = []
 function check(name, fn) {
@@ -92,6 +96,89 @@ check('drawSix uses crypto.getRandomValues (not Math.random)', () => {
 check('countMatches', () => {
   assert.equal(L.countMatches([3, 14, 19, 40, 42, 55], [7, 14, 21, 28, 35, 42]), 2)
   assert.equal(L.countMatches([7, 14, 21, 28, 35, 42], [7, 14, 21, 28, 35, 42]), 6)
+})
+
+// ---------------- Python benchmark (benchmark.json vs README / scaling_results.csv) ----------------
+check('benchmark: 4.56× at 8 workers (9.47 s → 2.08 s), 57% efficiency', () => {
+  const [seq, par, thr] = bench.timing.rows
+  assert.deepEqual([seq.time, par.time, thr.time], [9.47, 2.08, 9.55])
+  assert.equal(par.workers, 8)
+  assert.equal(par.speedup, 4.56)
+  assert.equal(par.efficiency, 57)
+  assert.equal(bench.timing.draws, 5_000_000)
+  assert.equal(bench.timing.repeats, 3)
+})
+check('benchmark: scaling matches scaling_results.csv (5.36× at 16)', () => {
+  const csv = fs.readFileSync(new URL('../../python-app/scaling_results.csv', import.meta.url), 'utf8').trim().split(/\r?\n/).slice(1)
+  const rows = csv.map((l) => l.split(',').map(Number))
+  assert.deepEqual(
+    bench.scaling.map((r) => [r.workers, r.time, r.speedup, r.efficiency]),
+    rows,
+  )
+  assert.equal(bench.scaling.at(-1).speedup, 5.36)
+})
+check('benchmark: 20,000,000-draw odds hits from README', () => {
+  assert.equal(bench.odds.draws, 20_000_000)
+  assert.deepEqual(bench.odds.hits, { 3: 218702, 4: 9919, 5: 162, 6: 1 })
+  assert.deepEqual(
+    [3, 4, 5, 6].map((k) => L.formatOdds(bench.odds.draws / bench.odds.hits[k])),
+    ['1 in 91', '1 in 2,016', '1 in 123,457', '1 in 20,000,000'],
+  )
+})
+check('Karp–Flatt: ~1.5% at 2, ~3.0% at 4, ~10.6% at 8 workers (shown as 1–3% and 11%)', () => {
+  const kf = (w) => S.karpFlatt(bench.scaling.find((r) => r.workers === w).speedup, w)
+  const low = L.KF_LOW_WORKERS.map(kf)
+  assert.equal(Math.floor(Math.min(...low) * 100), 1)
+  assert.equal(Math.ceil(Math.max(...low) * 100), 3)
+  assert.equal(Math.round(kf(L.KF_HIGH_WORKERS) * 100), 11)
+})
+
+// ---------------- Simulation core (mirrors lotto_simulator.py) ----------------
+check('makeTasks: equal chunks, seeds 1..N, last worker takes the leftover', () => {
+  assert.deepEqual(
+    S.makeTasks(10, [1, 2, 3, 4, 5, 6], 3).map((t) => [t.draws, t.seed]),
+    [[3, 1], [3, 2], [4, 3]],
+  )
+  const tasks = S.makeTasks(5_000_000, L.DEFAULT_TICKET, 16)
+  assert.equal(tasks.reduce((a, t) => a + t.draws, 0), 5_000_000)
+})
+check('combine adds counts element-wise', () => {
+  assert.deepEqual(S.combine([[1, 2, 3, 0, 0, 0, 0], [4, 5, 6, 1, 0, 0, 0]]), [5, 7, 9, 1, 0, 0, 0])
+})
+check('mulberry32 is deterministic per seed and in [0, 1)', () => {
+  const a = S.mulberry32(7), b = S.mulberry32(7), c = S.mulberry32(8)
+  const xs = Array.from({ length: 1000 }, a)
+  assert.deepEqual(xs.slice(0, 5), Array.from({ length: 5 }, b))
+  assert.notEqual(xs[0], c())
+  assert.ok(xs.every((x) => x >= 0 && x < 1))
+})
+check('simulateChunk: counts sum to draws, progress every 50,000, odds near theory (2,000,000 draws)', () => {
+  const draws = 2_000_000
+  const seen = []
+  const counts = S.simulateChunk(draws, L.DEFAULT_TICKET, 1, (d) => seen.push(d))
+  assert.equal(counts.reduce((a, b) => a + b, 0), draws)
+  assert.equal(seen.length, draws / L.PROGRESS_EVERY)
+  assert.equal(seen.at(-1), draws)
+  for (const k of [0, 1, 2, 3]) {
+    const expected = draws * L.probExactly(k)
+    const sd = Math.sqrt(expected)
+    assert.ok(Math.abs(counts[k] - expected) < 6 * sd + 5, `k=${k}: ${counts[k]} vs ${expected.toFixed(0)}`)
+  }
+})
+check('parallel split gives the same total as sequential', () => {
+  const tasks = S.makeTasks(300_000, L.DEFAULT_TICKET, 4)
+  const par = S.combine(tasks.map((t) => S.simulateChunk(t.draws, t.ticket, t.seed)))
+  assert.equal(par.reduce((a, b) => a + b, 0), 300_000)
+})
+check('live demo constants', () => {
+  assert.equal(L.FALLBACK_CORES, 4)
+  assert.deepEqual(L.KF_LOW_WORKERS, [2, 4])
+  assert.equal(L.KF_HIGH_WORKERS, 8)
+  assert.equal(L.ODDS_MIN_SHOWN, 3)
+  assert.ok(L.SIM_DRAW_CHOICES.includes(L.DEFAULT_SIM_DRAWS))
+  assert.deepEqual(L.WORKER_CHOICES, [1, 2, 4, 8, 16])
+  assert.equal(L.MAX_WORKERS, 16)
+  assert.equal(L.PROGRESS_EVERY, 50_000)
 })
 
 let failed = 0

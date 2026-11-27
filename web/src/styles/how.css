@@ -1,0 +1,4 @@
+/* Odds table on How it works (HowItWorks.dc.html <helmet>) */
+.lc-tbl td,.lc-tbl th{padding:12px 16px;text-align:right;border-bottom:1px solid #dde3f2}
+.lc-tbl th{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#4a5578}
+.lc-tbl td:first-child,.lc-tbl th:first-child{text-align:left}

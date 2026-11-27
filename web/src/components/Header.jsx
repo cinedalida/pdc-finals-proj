@@ -3,6 +3,7 @@
 // which drops the icon and lets the lose screen recolor the bar and add a badge.
 export default function Header({
   onHowItWorks,
+  onBack,
   inert = false,
   play = false,
   badge = false,
@@ -51,6 +52,33 @@ export default function Header({
           </div>
         )}
       </div>
+      {onBack ? (
+        // How it works page (HowItWorks.dc.html): yellow "Back to the game" pill
+        <button
+          type="button"
+          onClick={onBack}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            minHeight: 44,
+            padding: '0 20px',
+            borderRadius: 999,
+            border: 'none',
+            background: 'var(--lc-yellow)',
+            color: 'var(--lc-blue)',
+            fontFamily: 'var(--lc-font-body)',
+            fontSize: 15,
+            fontWeight: 800,
+            cursor: 'pointer',
+          }}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M19 12H5M11 6l-6 6 6 6" />
+          </svg>
+          Back to the game
+        </button>
+      ) : (
       <button
         type="button"
         onClick={onHowItWorks}
@@ -79,6 +107,7 @@ export default function Header({
         )}
         How it works
       </button>
+      )}
     </header>
   )
 }

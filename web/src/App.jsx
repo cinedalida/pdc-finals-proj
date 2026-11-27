@@ -4,6 +4,7 @@ import Play from './components/Play.jsx'
 import HowItWorks from './components/HowItWorks.jsx'
 import { useGame } from './lib/useGame.js'
 import { prefersReducedMotion } from './lib/motion.js'
+import { DEFAULT_TICKET } from './lib/lotto.js'
 
 // Screens of the game flow, which share the Play page shell.
 const PLAY_SCREENS = ['picker', 'drawing', 'lose', 'win']
@@ -24,5 +25,6 @@ export default function App() {
 
   if (screen === 'landing') return <Landing go={go} introOn={introOn} setIntroOn={setIntroOn} />
   if (PLAY_SCREENS.includes(screen)) return <Play screen={screen} game={game} go={go} />
-  return <HowItWorks go={go} />
+  // The live run uses the visitor's ticket when they have one.
+  return <HowItWorks go={go} ticket={game.full ? game.ticket : DEFAULT_TICKET} />
 }

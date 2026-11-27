@@ -27,8 +27,20 @@ export const INTRO_MS = 3_800 // length of the intro sequence
 
 // ---------------- Live parallel demo ----------------
 export const DEFAULT_SIM_DRAWS = 5_000_000
+export const SIM_DRAW_CHOICES = [5_000_000, 10_000_000] // "Draws" dropdown (HowItWorks.dc.html)
+export const WORKER_CHOICES = [1, 2, 4, 8, 16] // "Workers" dropdown, capped at the device's cores
 export const PROGRESS_EVERY = 50_000 // each worker posts progress after this many draws
 export const MAX_WORKERS = 16
+export const WARMUP_DRAWS = 10_000 // untimed warm-up per worker, like warm_up() in the Python app
+export const DEFAULT_TICKET = [7, 14, 21, 28, 35, 42] // used when no ticket is picked
+export const NEAR_IDEAL_EFFICIENCY = 0.9 // scaling chart: blue at or above, red below
+export const FALLBACK_CORES = 4 // when the browser doesn't report navigator.hardwareConcurrency
+export const KF_LOW_WORKERS = [2, 4] // Karp–Flatt note: "about 1–3% at 2–4 workers..."
+export const KF_HIGH_WORKERS = 8 // "...to about 11% at 8"
+
+// ---------------- About ----------------
+export const COURSE = 'S-CSPE003 Parallel and Distributed Computing · BCS42'
+export const TEAM = ['Dalida', 'Escander', 'Trance']
 
 // ---------------- Math ----------------
 /** Number of ways to choose k items from n (exact for the sizes used here). */
