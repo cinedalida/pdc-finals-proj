@@ -28,7 +28,9 @@ export default function Drawing({ game }) {
         textAlign: 'center',
       }}
     >
-      <div style={{ fontFamily: display, fontSize: 44, color: 'var(--lc-yellow)' }}>Drawing your numbers...</div>
+      <h1 tabIndex={-1} style={{ margin: 0, fontFamily: display, fontWeight: 400, fontSize: 'clamp(30px, 8vw, 44px)', color: 'var(--lc-yellow)' }}>
+        Drawing your numbers...
+      </h1>
       <div
         aria-hidden="true"
         style={{
@@ -63,14 +65,14 @@ export default function Drawing({ game }) {
               key={`${i}-${shown}`}
               className={shown ? 'lc-drop' : 'lc-tumble'}
               style={{
-                width: 110,
-                height: 110,
+                width: 'clamp(72px, 24vw, 110px)',
+                height: 'clamp(72px, 24vw, 110px)',
                 borderRadius: '50%',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 fontFamily: display,
-                fontSize: 40,
+                fontSize: 'clamp(28px, 9vw, 40px)',
                 background: !shown ? 'var(--lc-blue-dark)' : hit ? 'var(--lc-yellow)' : 'var(--lc-white)',
                 color: !shown ? '#5d78c2' : 'var(--lc-blue)',
               }}

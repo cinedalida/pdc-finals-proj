@@ -46,7 +46,8 @@
 .lc-cta{box-shadow:0 8px 0 var(--lc-red-shadow);transition:transform .15s,box-shadow .15s}
 .lc-cta:hover,.lc-cta:focus-visible{transform:translateY(-2px);box-shadow:0 10px 0 var(--lc-red-shadow)}
 @media (prefers-reduced-motion: reduce){
-  .lc-cta{transition:none}
+  /* Phase 5: also stop transitions set inline (page color fade, button lifts) */
+  *,*::before,*::after{transition-duration:0s !important;scroll-behavior:auto !important}
 }
 
 @media (prefers-reduced-motion: reduce){

@@ -34,12 +34,16 @@ const muted = 'var(--lc-ink-muted)'
 const body = '#3a4668'
 
 const card = { background: 'var(--lc-white)', borderRadius: 20, boxShadow: '0 10px 30px rgba(0,30,90,.08)', display: 'flex', flexDirection: 'column' }
-const h2 = (size) => ({ margin: 0, fontFamily: display, fontWeight: 400, fontSize: size, color: 'var(--lc-blue)' })
+const h2 = (size) => ({ margin: 0, fontFamily: display, fontWeight: 400, fontSize: `clamp(22px, 6.5vw, ${size}px)`, color: 'var(--lc-blue)' })
+// Card padding and chart gap: the mockup values on desktop, smaller on phones.
+const PAD = 'clamp(20px, 5vw, 40px)'
+const PAD_SM = 'clamp(20px, 5vw, 36px)'
+const CHART_GAP = 'clamp(8px, 2.5vw, 28px)'
 const selectStyle = { minHeight: 44, padding: '0 12px', borderRadius: 10, border: '2px solid var(--lc-line)', fontFamily: 'var(--lc-font-body)', fontSize: 15 }
 const fieldLabel = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13, fontWeight: 600, color: muted }
 const statCard = (bg) => ({ padding: 18, borderRadius: 14, background: bg })
 const statLabel = { fontSize: 13, fontWeight: 600, color: muted }
-const statValue = (color) => ({ fontFamily: display, fontSize: 36, color })
+const statValue = (color) => ({ fontFamily: display, fontSize: 'clamp(24px, 7.5vw, 36px)', color })
 
 const PIPELINE = [
   ['Split', '#eef2fc', 'var(--lc-blue)', 'var(--lc-white)', 'The total draws are divided into one chunk per worker. Each chunk gets its own random seed. Leftover draws go to the last worker.'],
@@ -154,13 +158,15 @@ export default function HowItWorks({ go, ticket }) {
   const smallHits = result ? result.par.counts.slice(SMALL_WIN_MIN).reduce((a, b) => a + b, 0) : 0
 
   return (
-    <div style={{ fontFamily: 'var(--lc-font-body)', color: ink, background: '#f4f6fb', minHeight: '100vh' }}>
+    <div style={{ fontFamily: 'var(--lc-font-body)', color: ink, background: '#f4f6fb', minHeight: '100vh', overflowX: 'clip' }}>
       <Header play onBack={() => go('landing')} />
 
       <section style={{ background: 'var(--lc-blue)', color: 'var(--lc-white)', padding: '72px 5vw 88px' }}>
         <div style={{ maxWidth: 1120, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div style={{ fontWeight: 800, letterSpacing: 3, fontSize: 14, color: 'var(--lc-yellow)' }}>BEHIND THE BET · PARALLEL COMPUTING</div>
-          <h1 style={{ margin: 0, fontFamily: display, fontWeight: 400, fontSize: 'clamp(40px, 5vw, 68px)', lineHeight: 1.05 }}>How LuckCheck works</h1>
+          <h1 tabIndex={-1} style={{ margin: 0, fontFamily: display, fontWeight: 400, fontSize: 'clamp(34px, 5vw, 68px)', lineHeight: 1.05 }}>
+            How LuckCheck works
+          </h1>
           <p style={{ margin: 0, maxWidth: 760, fontSize: 19, lineHeight: 1.6, color: '#dfe6fb' }}>
             To prove how bad your odds are, we simulate millions of {PICK}/{MAX_NUMBER} draws. One processor doing that alone is slow, so we split
             the work across many workers that run at the same time, then compare the two approaches.
@@ -173,9 +179,9 @@ export default function HowItWorks({ go, ticket }) {
         style={{ maxWidth: 1120, margin: '-48px auto 0', padding: '0 5vw 96px', display: 'flex', flexDirection: 'column', gap: 56 }}
       >
         {/* 1. Pipeline */}
-        <section style={{ ...card, padding: 40, gap: 28 }}>
+        <section style={{ ...card, padding: PAD, gap: 28 }}>
           <h2 style={h2(30)}>1. The pipeline</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 20 }}>
+          <div className="lc-cols-4" style={{ display: 'grid', gap: 20 }}>
             {PIPELINE.map(([title, bg, dot, dotInk, text], i) => (
               <div key={title} style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: 22, borderRadius: 16, background: bg }}>
                 <div
@@ -221,7 +227,7 @@ export default function HowItWorks({ go, ticket }) {
         </section>
 
         {/* 2. Live run */}
-        <section style={{ ...card, padding: 40, gap: 24 }}>
+        <section style={{ ...card, padding: PAD, gap: 24 }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16 }}>
             <div style={{ flex: '1 1 320px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
               <h2 style={h2(30)}>2. Watch it run</h2>
@@ -303,7 +309,7 @@ export default function HowItWorks({ go, ticket }) {
 
           {result && (
             <div data-live-result style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 14 }}>
+              <div className="lc-cols-4" style={{ display: 'grid', gap: 14 }}>
                 <div style={statCard('#eef2fc')}>
                   <div style={statLabel}>SEQUENTIAL (1)</div>
                   <div style={statValue(ink)}>{(result.seq.ms / 1000).toFixed(3)} s</div>
@@ -332,8 +338,8 @@ export default function HowItWorks({ go, ticket }) {
         </section>
 
         {/* 3 + 4 */}
-        <section style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 24 }}>
-          <div style={{ ...card, padding: 36, gap: 22 }}>
+        <section className="lc-cols-2" style={{ display: 'grid', gap: 24 }}>
+          <div style={{ ...card, padding: PAD_SM, gap: 22 }}>
             <h2 style={h2(26)}>3. Time comparison</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {timingRows.map((r, i) => (
@@ -364,8 +370,10 @@ export default function HowItWorks({ go, ticket }) {
             </div>
           </div>
 
-          <div style={{ ...card, padding: 36, gap: 22 }}>
+          <div style={{ ...card, padding: PAD_SM, gap: 22 }}>
             <h2 style={h2(26)}>4. Odds: simulated vs real</h2>
+            {/* scrolls sideways on narrow phones instead of being cut off */}
+            <div style={{ overflowX: 'auto' }} tabIndex={0} role="region" aria-label="Odds table">
             <table className="lc-tbl" style={{ borderCollapse: 'collapse', width: '100%', fontSize: 15 }}>
               <thead>
                 <tr>
@@ -390,6 +398,7 @@ export default function HowItWorks({ go, ticket }) {
                 })}
               </tbody>
             </table>
+            </div>
             <div style={{ fontSize: 13, lineHeight: 1.5, color: muted }}>
               From {formatNumber(bench.odds.draws)} simulated draws of ticket {bench.odds.ticket.join(' · ')}. The more draws we run, the closer the
               simulated odds get to the real ones.
@@ -398,7 +407,7 @@ export default function HowItWorks({ go, ticket }) {
         </section>
 
         {/* 5. Scaling */}
-        <section style={{ ...card, padding: 40, gap: 28 }}>
+        <section style={{ ...card, padding: PAD, gap: 28 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <h2 style={h2(30)}>5. Scaling: more workers, more speed?</h2>
             <div style={{ fontSize: 15, color: muted }}>
@@ -406,11 +415,11 @@ export default function HowItWorks({ go, ticket }) {
             </div>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 40, alignItems: 'flex-end' }}>
-            <div style={{ flex: '1 1 480px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ flex: '1 1 480px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div
                 role="img"
                 aria-label={`Speedup by workers: ${bench.scaling.map((r) => `${r.workers} workers ${r.speedup.toFixed(2)}×`).join(', ')}`}
-                style={{ display: 'flex', alignItems: 'flex-end', gap: 28, height: 260, padding: '0 12px', borderBottom: `2px solid ${ink}` }}
+                style={{ display: 'flex', alignItems: 'flex-end', gap: CHART_GAP, height: 260, padding: '0 12px', borderBottom: `2px solid ${ink}` }}
               >
                 {bench.scaling.map((r) => (
                   <div key={r.workers} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
@@ -432,7 +441,7 @@ export default function HowItWorks({ go, ticket }) {
                   </div>
                 ))}
               </div>
-              <div style={{ display: 'flex', gap: 28, padding: '0 12px', fontSize: 14, fontWeight: 600, textAlign: 'center' }}>
+              <div style={{ display: 'flex', gap: CHART_GAP, padding: '0 12px', fontSize: 14, fontWeight: 600, textAlign: 'center' }}>
                 {bench.scaling.map((r) => (
                   <div key={r.workers} style={{ flex: 1 }}>
                     {r.workers}
@@ -454,7 +463,7 @@ export default function HowItWorks({ go, ticket }) {
                 </span>
               </div>
             </div>
-            <div style={{ flex: '1 1 340px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ flex: '1 1 340px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div style={{ fontWeight: 800, fontSize: 17 }}>Why it stops scaling perfectly</div>
               {[
                 ['var(--lc-red)', `Only ${bench.machine.performanceCores} fast cores. Past that, workers land on slower efficiency cores or share a core.`],

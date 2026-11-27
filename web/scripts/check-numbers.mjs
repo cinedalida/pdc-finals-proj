@@ -170,6 +170,10 @@ check('parallel split gives the same total as sequential', () => {
   const par = S.combine(tasks.map((t) => S.simulateChunk(t.draws, t.ticket, t.seed)))
   assert.equal(par.reduce((a, b) => a + b, 0), 300_000)
 })
+check('lose-screen roast thresholds: harsher lines from 20, 50, 100, 250, 500 tries (below 1,000)', () => {
+  assert.deepEqual(L.LATER_ROAST_TRIES, [20, 50, 100, 250, 500])
+  assert.ok(L.LATER_ROAST_TRIES.every((t, i, a) => t > 12 && t < L.BULK_TRIES && (i === 0 || t > a[i - 1])))
+})
 check('live demo constants', () => {
   assert.equal(L.FALLBACK_CORES, 4)
   assert.deepEqual(L.KF_LOW_WORKERS, [2, 4])

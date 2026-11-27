@@ -28,7 +28,7 @@ export default function Picker({ game }) {
           background: 'var(--lc-white)',
           color: 'var(--lc-reality-ink)',
           borderRadius: 24,
-          padding: 36,
+          padding: 'clamp(18px, 5vw, 36px)',
           boxShadow: '0 16px 0 var(--lc-blue-deep)',
           display: 'flex',
           flexDirection: 'column',
@@ -36,14 +36,14 @@ export default function Picker({ game }) {
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <h1 style={{ margin: 0, fontFamily: display, fontWeight: 400, fontSize: 36, color: 'var(--lc-blue)' }}>
+          <h1 tabIndex={-1} style={{ margin: 0, fontFamily: display, fontWeight: 400, fontSize: 'clamp(26px, 7vw, 36px)', color: 'var(--lc-blue)' }}>
             Pick your {PICK} lucky numbers
           </h1>
           <div style={{ fontSize: 16, color: 'var(--lc-ink-muted)' }}>
             Tap any {PICK} numbers from {MIN_NUMBER} to {MAX_NUMBER}, or let Lucky Pick choose for you.
           </div>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(10, minmax(0, 1fr))', gap: 10 }}>
+        <div role="group" aria-label={`Numbers ${MIN_NUMBER} to ${MAX_NUMBER}`} className="lc-pick-grid" style={{ display: 'grid' }}>
           {NUMBERS.map((n) => {
             const on = ticket.includes(n)
             return (
@@ -73,13 +73,13 @@ export default function Picker({ game }) {
         </div>
       </section>
 
-      <aside style={{ flex: '1 1 360px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <aside style={{ flex: '1 1 360px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
         <div
           style={{
             background: 'var(--lc-blue-dark)',
             border: '3px solid var(--lc-yellow)',
             borderRadius: 24,
-            padding: 28,
+            padding: 'clamp(18px, 5vw, 28px)',
             display: 'flex',
             flexDirection: 'column',
             gap: 10,
@@ -88,7 +88,7 @@ export default function Picker({ game }) {
           }}
         >
           <div style={{ fontWeight: 800, letterSpacing: 2, fontSize: 13, color: 'var(--lc-yellow)' }}>TONIGHT&apos;S JACKPOT</div>
-          <div style={{ fontFamily: display, fontSize: 44, lineHeight: 1, color: 'var(--lc-yellow)', textShadow: '0 4px 0 var(--lc-red)' }}>
+          <div style={{ fontFamily: display, fontSize: 'clamp(28px, 9vw, 44px)', lineHeight: 1, color: 'var(--lc-yellow)', textShadow: '0 4px 0 var(--lc-red)' }}>
             {formatPeso(JACKPOT_MIN)}
           </div>
           <div style={{ fontSize: 14, color: 'var(--lc-ink-soft)' }}>Could be yours with just one ticket.</div>
@@ -186,7 +186,7 @@ export default function Picker({ game }) {
             BET {formatPeso(TICKET_PRICE)}
           </button>
           <div style={{ fontSize: 13, textAlign: 'center', color: 'var(--lc-ink-muted)' }} aria-live="polite">
-            {full ? 'Ready! Good luck.' : `Choose ${left} more number(s).`}
+            {full ? 'Ready! Good luck.' : `Choose ${left} more ${left === 1 ? 'number' : 'numbers'}.`}
           </div>
         </div>
       </aside>

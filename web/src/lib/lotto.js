@@ -22,6 +22,7 @@ export const DAYS_PER_YEAR = 365
 
 // ---------------- Game flow ----------------
 export const BULK_TRIES = 1_000 // "Lose faster: try 1,000 times"
+export const LATER_ROAST_TRIES = [20, 50, 100, 250, 500] // lose screen: harsher roast lines from these tries on
 export const REVEAL_MS = 450 // delay between drawn balls
 export const INTRO_MS = 3_800 // length of the intro sequence
 

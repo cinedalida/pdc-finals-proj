@@ -74,13 +74,13 @@ export default function Intro({ onDone }) {
       >
         <div
           className="lc-q"
-          style={{ position: 'absolute', fontFamily: 'var(--lc-font-display)', fontSize: 112, lineHeight: 1, color: 'var(--lc-blue)' }}
+          style={{ position: 'absolute', fontFamily: 'var(--lc-font-display)', fontSize: 'clamp(36px, 12vw, 112px)', lineHeight: 1, color: 'var(--lc-blue)' }}
         >
           Lotto tayo?
         </div>
         <div
           className="lc-name"
-          style={{ position: 'absolute', fontFamily: 'var(--lc-font-display)', fontSize: 128, lineHeight: 1, color: 'var(--lc-red)' }}
+          style={{ position: 'absolute', fontFamily: 'var(--lc-font-display)', fontSize: 'clamp(36px, 12vw, 128px)', lineHeight: 1, color: 'var(--lc-red)' }}
         >
           LuckCheck!
         </div>

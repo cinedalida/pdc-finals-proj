@@ -1,5 +1,6 @@
 import {
   BULK_TRIES,
+  LATER_ROAST_TRIES,
   DRAWS_PER_WEEK,
   EXPECTED_SPEND,
   JACKPOT_MIN,
@@ -26,9 +27,21 @@ const ROASTS = [
   'At this rate, your great-great-grandkids might win.',
 ]
 const BULK_ROAST = 'A thousand tries later... still no jackpot. Shocking, right?'
+// Phase 5 copy pass: keep escalating after the mockup's five lines (try 12 still shows line 5,
+// as in TryAgain.dc.html). Thresholds are LATER_ROAST_TRIES in lotto.js.
+const LATER_LINES = [
+  'Same odds as your first try. The lotto is very consistent like that.',
+  `Still 1 in ${formatNumber(TOTAL_COMBOS)}. Every. Single. Try.`,
+  'You are exactly as close to the jackpot as you were on your first try.',
+  'At this point the lotto should send you a thank-you card.',
+  'This is now a very expensive hobby. Sayang talaga.',
+]
+const LATER_ROASTS = LATER_ROAST_TRIES.map((from, i) => [from, LATER_LINES[i]])
 
 function roastFor(tries) {
   if (tries >= BULK_TRIES) return BULK_ROAST
+  const later = LATER_ROASTS.filter(([from]) => tries >= from).at(-1)
+  if (later) return later[1]
   return ROASTS[Math.min(tries, ROASTS.length) - 1] || ROASTS[0]
 }
 
@@ -40,11 +53,13 @@ const ballBase = {
   alignItems: 'center',
   justifyContent: 'center',
   fontFamily: display,
-  fontSize: 22,
+  fontSize: 'clamp(14px, 4.5vw, 22px)',
 }
 const card = { padding: 22, borderRadius: 18 }
 const cardLabel = { fontSize: 12, fontWeight: 800, letterSpacing: 1.5 }
 const cardValue = { fontFamily: display, fontSize: 34 }
+// Cold facts: 34px as in the mockup; layout.css lowers --lc-fact-size where 3 columns get narrow
+const factValue = { fontFamily: display, fontSize: 'var(--lc-fact-size, 34px)' }
 const factText = { fontSize: 15, lineHeight: 1.5, color: '#3a4668' }
 const fact = { display: 'flex', flexDirection: 'column', gap: 6 }
 
@@ -59,7 +74,7 @@ export default function Lose({ game, go }) {
       style={{ maxWidth: 1180, margin: '0 auto', padding: '56px 5vw 80px', display: 'flex', flexDirection: 'column', gap: 36 }}
     >
       <section style={{ display: 'flex', flexWrap: 'wrap', gap: 32, alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ flex: '1 1 520px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ flex: '1 1 520px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
           {/* bulkRun keys restart the slam and ball animations after "Lose faster",
               without remounting the buttons (keeps keyboard focus) */}
           <div
@@ -81,12 +96,15 @@ export default function Lose({ game, go }) {
           </div>
           <h1
             key={`h1-${bulkRun}`}
+            tabIndex={-1}
             className="lc-slam"
-            style={{ margin: 0, fontFamily: display, fontWeight: 400, fontSize: 'clamp(56px, 7vw, 96px)', lineHeight: 0.95, color: 'var(--lc-red)' }}
+            style={{ margin: 0, fontFamily: display, fontWeight: 400, fontSize: 'clamp(44px, 7vw, 96px)', lineHeight: 0.95, color: 'var(--lc-red)' }}
           >
             YOU LOST.
           </h1>
-          <div style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.3 }}>{roastFor(tries)}</div>
+          <div style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.3 }} aria-live="polite">
+            {roastFor(tries)}
+          </div>
           <div style={{ fontSize: 17, color: 'var(--lc-ink-muted)' }}>
             You matched {countMatches(drawn, ticket)} of {PICK}. Matching all {PICK} is 1 in {formatNumber(TOTAL_COMBOS)}.
           </div>
@@ -95,6 +113,7 @@ export default function Lose({ game, go }) {
         <div
           style={{
             flex: '1 1 420px',
+            minWidth: 0,
             display: 'flex',
             flexDirection: 'column',
             gap: 14,
@@ -120,6 +139,7 @@ export default function Lose({ game, go }) {
                   }}
                 >
                   {n}
+                  {hit && <span className="lc-sr-only"> (match)</span>}
                 </div>
               )
             })}
@@ -138,6 +158,7 @@ export default function Lose({ game, go }) {
                 }}
               >
                 {n}
+                {drawn.includes(n) && <span className="lc-sr-only"> (match)</span>}
               </div>
             ))}
           </div>
@@ -145,7 +166,7 @@ export default function Lose({ game, go }) {
         </div>
       </section>
 
-      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 16 }}>
+      <section className="lc-cols-4" style={{ display: 'grid', gap: 16 }}>
         <div style={{ ...card, background: 'var(--lc-reality-ink)', color: 'var(--lc-white)' }}>
           <div style={{ ...cardLabel, color: 'var(--lc-ink-soft)' }}>TRIES</div>
           <div style={cardValue}>{triesText}</div>
@@ -225,26 +246,26 @@ export default function Lose({ game, go }) {
       </section>
 
       <section
+        className="lc-cols-3"
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
           gap: 18,
           paddingTop: 12,
           borderTop: '2px dashed #c9cfdd',
         }}
       >
         <div style={fact}>
-          <div style={{ ...cardValue, color: 'var(--lc-red)' }}>{formatPeso(EXPECTED_SPEND)}</div>
+          <div style={{ ...factValue, color: 'var(--lc-red)' }}>{formatPeso(EXPECTED_SPEND)}</div>
           <div style={factText}>
             What you&apos;d spend, on average, to win one jackpot that starts at {formatPeso(JACKPOT_MIN)}.
           </div>
         </div>
         <div style={fact}>
-          <div style={{ ...cardValue, color: 'var(--lc-blue)' }}>{formatNumber(YEARS_EVERY_DRAW)} years</div>
+          <div style={{ ...factValue, color: 'var(--lc-blue)' }}>{formatNumber(YEARS_EVERY_DRAW)} years</div>
           <div style={factText}>How long it takes, on average, betting once every draw, {DRAWS_PER_WEEK} draws a week.</div>
         </div>
         <div style={fact}>
-          <div style={{ ...cardValue, color: 'var(--lc-green-text)' }}>
+          <div style={{ ...factValue, color: 'var(--lc-green-text)' }}>
             {SMALL_WIN_MIN}+ matches: {formatNumber(small)}
           </div>
           <div style={factText}>

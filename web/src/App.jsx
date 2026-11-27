@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Landing from './components/Landing.jsx'
 import Play from './components/Play.jsx'
 import HowItWorks from './components/HowItWorks.jsx'
@@ -22,6 +22,14 @@ export default function App() {
 
   // Session state: tries, spent, best and 3+ hits last until the page is reloaded.
   const game = useGame(screen, go)
+
+  // On every screen change, move focus to the new page's heading so screen readers announce it.
+  const prevScreen = useRef(screen)
+  useEffect(() => {
+    if (prevScreen.current === screen) return
+    prevScreen.current = screen
+    document.querySelector('h1[tabindex="-1"]')?.focus({ preventScroll: true })
+  }, [screen])
 
   if (screen === 'landing') return <Landing go={go} introOn={introOn} setIntroOn={setIntroOn} />
   if (PLAY_SCREENS.includes(screen)) return <Play screen={screen} game={game} go={go} />

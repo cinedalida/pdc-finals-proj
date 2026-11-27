@@ -18,6 +18,7 @@ export default function Play({ screen, game, go }) {
       style={{
         fontFamily: 'var(--lc-font-body)',
         minHeight: '100vh',
+        overflowX: 'clip', // entrance animations (slam, roll-in) must not widen the page on phones
         background: lose ? 'var(--lc-reality-bg)' : 'var(--lc-blue)',
         color: lose ? 'var(--lc-reality-ink)' : 'var(--lc-white)',
         transition: 'background .5s',

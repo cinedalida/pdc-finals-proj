@@ -27,7 +27,7 @@ export default function Header({
         color: 'var(--lc-white)',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
         <div style={{ display: 'flex', gap: 4 }} aria-hidden="true">
           <div style={{ width: 18, height: 18, borderRadius: '50%', background: 'var(--lc-red)' }} />
           <div style={{ width: 18, height: 18, borderRadius: '50%', background: 'var(--lc-yellow)' }} />

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Header from './Header.jsx'
 import Intro from './Intro.jsx'
 import { HERO_BALL_NUMBERS, JACKPOT_MIN, MAX_NUMBER, MIN_AGE, MIN_NUMBER, PICK, TICKET_PRICE, formatPeso } from '../lib/lotto.js'
@@ -24,6 +24,14 @@ export default function Landing({ go, introOn, setIntroOn }) {
   const [hero, setHero] = useState({ run: 0, delayed: introOn })
   const [introRun, setIntroRun] = useState(0)
   const reducedMotion = prefersReducedMotion()
+
+  const heading = useRef(null)
+  // The curtain had focus; when it goes away, hand focus to the page heading.
+  const introWasOn = useRef(introOn)
+  useEffect(() => {
+    if (introWasOn.current && !introOn) heading.current?.focus({ preventScroll: true })
+    introWasOn.current = introOn
+  }, [introOn])
 
   const endIntro = (skipped) => {
     setIntroOn(false)
@@ -72,14 +80,15 @@ export default function Landing({ go, introOn, setIntroOn }) {
           <div
             key={i}
             aria-hidden="true"
-            className="lc-float"
+            className="lc-float lc-hero-ball"
             style={{
               '--r': b.r,
               animationDelay: b.delay,
               position: 'absolute',
               ...b.pos,
-              width: b.size,
-              height: b.size,
+              // --lc-ball-scale is 1 on desktop (mockup sizes) and smaller on phones (layout.css)
+              width: `calc(${b.size}px * var(--lc-ball-scale, 1))`,
+              height: `calc(${b.size}px * var(--lc-ball-scale, 1))`,
               borderRadius: '50%',
               background: b.bg,
               color: b.fg,
@@ -87,7 +96,7 @@ export default function Landing({ go, introOn, setIntroOn }) {
               alignItems: 'center',
               justifyContent: 'center',
               fontFamily: display,
-              fontSize: b.font,
+              fontSize: `calc(${b.font}px * var(--lc-ball-scale, 1))`,
             }}
           >
             {String(HERO_BALL_NUMBERS[i]).padStart(2, '0')}
@@ -124,6 +133,8 @@ export default function Landing({ go, introOn, setIntroOn }) {
             {PICK}/{MAX_NUMBER} Grand Jackpot · Rolling over!
           </div>
           <h1
+            ref={heading}
+            tabIndex={-1}
             style={{
               margin: 0,
               fontFamily: display,
@@ -138,7 +149,7 @@ export default function Landing({ go, introOn, setIntroOn }) {
           <div
             style={{
               fontFamily: display,
-              fontSize: 'clamp(56px, 9vw, 136px)',
+              fontSize: 'clamp(40px, 9vw, 136px)',
               lineHeight: 1,
               color: 'var(--lc-yellow)',
               textShadow: '0 6px 0 var(--lc-red), 0 12px 0 var(--lc-blue-deep)',

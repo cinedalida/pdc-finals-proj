@@ -43,7 +43,7 @@ export default function Win({ game, go }) {
           key={left}
           aria-hidden="true"
           className="lc-rise"
-          style={{ position: 'absolute', bottom: -90, left, width: size, height: size, borderRadius: '50%', background: bg, animationDelay: delay }}
+          style={{ position: 'absolute', bottom: -90, left, width: size, height: size, borderRadius: '50%', background: bg, animationDelay: delay, pointerEvents: 'none' }}
         />
       ))}
       <div
@@ -61,12 +61,13 @@ export default function Win({ game, go }) {
         {PICK} OUT OF {PICK}
       </div>
       <h1
+        tabIndex={-1}
         style={{
           position: 'relative',
           margin: 0,
           fontFamily: display,
           fontWeight: 400,
-          fontSize: 'clamp(64px, 9vw, 130px)',
+          fontSize: 'clamp(48px, 9vw, 130px)',
           lineHeight: 0.95,
           color: 'var(--lc-yellow)',
           textShadow: '0 8px 0 var(--lc-red)',
@@ -103,10 +104,10 @@ export default function Win({ game, go }) {
         never see this screen again.
       </div>
       <div
+        className="lc-cols-3"
         style={{
           position: 'relative',
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
           gap: 16,
           width: '100%',
           maxWidth: 900,
