@@ -10,7 +10,8 @@ LuckCheck simulates millions of 6/58 lotto draws to show how unlikely it is to w
 **Members:** Francine Ysabel B. Dalida, Jan Lorenz B. Escander, Marti Kier V. Trance<br>
 **Professor:** Sir Allen Joseph Ong
 
-**Live site:** _add the Vercel URL here after deploying_
+**Live site:** [luckcheck.vercel.app](https://luckcheck.vercel.app/)<br>
+**Powerpoint Presentation:** [\[Dalida, Escander, Trance\] LuckCheck – Parallel Lotto Odds Simulator](https://docs.google.com/presentation/d/1VScCa20yzj3L8YkToqJSsw05OgpNsOKsOLdyNduPdUI/edit?usp=sharing)
 
 > LuckCheck is a school project with a fictional brand. It is not a real lottery, takes no payments and collects no data of its own (it only loads fonts from Google Fonts).
 
@@ -38,11 +39,11 @@ npm run dev            # http://localhost:5173
 
 Other scripts:
 
-| Command | What it does |
-| --- | --- |
-| `npm run build` | Production build into `web/dist` |
-| `npm run preview` | Serve the production build locally |
-| `npm run lint` | Lint with oxlint |
+| Command                 | What it does                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------ |
+| `npm run build`         | Production build into `web/dist`                                                                 |
+| `npm run preview`       | Serve the production build locally                                                               |
+| `npm run lint`          | Lint with oxlint                                                                                 |
 | `npm run check:numbers` | Check every number in `src/lib/lotto.js` and `src/data/benchmark.json` against the sources below |
 
 > On Windows with Smart App Control turned on, unsigned native build tools are blocked. That's why `web/package.json` uses Vite 7 with `esbuild-wasm` and `@rollup/wasm-node` (via npm `overrides`). They behave the same, just a little slower.
@@ -96,6 +97,7 @@ python luck_check_gui.py      # GUI version
 ```
 
 **Command-line version.** You'll be asked for:
+
 1. Your ticket: 6 numbers separated by spaces or commas, or press Enter for a random one
 2. How many draws to simulate (default 5,000,000)
 3. How many worker processes to use (default 8)
@@ -114,13 +116,14 @@ The GUI is for demonstration. Its timings include progress reporting and use a s
 1. **Split the work.** `make_tasks()` divides the total draws into one chunk per worker. Each chunk gets its own random seed, so the workers produce independent random streams. If the draws don't divide evenly, the last worker takes the leftover draws.
 2. **Simulate.** Each worker draws 6 unique numbers from 1–58 for every draw in its chunk and counts how many match the ticket (0–6).
 3. **Combine.** The main process adds the match counts from every worker together.
-4. **Compare.** The real odds of matching exactly *k* numbers are
+4. **Compare.** The real odds of matching exactly _k_ numbers are
 
    ```
    C(6, k) × C(52, 6 − k) / C(58, 6)
    ```
 
    where `C(58, 6) = 40,475,358` possible tickets.
+
 5. **Measure.** `speedup = sequential time / parallel time` and `efficiency = speedup / workers`.
 
 ## Results (official benchmark)
@@ -129,21 +132,21 @@ Tested on an Intel Core i5-13450HX laptop (6 performance cores + 4 efficiency co
 
 ### Execution time (5,000,000 draws, fastest of 3 runs)
 
-| Method | Workers | Time (s) | Speedup | Efficiency |
-|---|--:|--:|--:|--:|
-| Sequential | 1 | 9.47 | 1.00x | 100% |
-| Parallel (multiprocessing) | 8 | 2.08 | 4.56x | 57% |
-| Threading | 8 | 9.55 | 0.99x | 12% |
+| Method                     | Workers | Time (s) | Speedup | Efficiency |
+| -------------------------- | ------: | -------: | ------: | ---------: |
+| Sequential                 |       1 |     9.47 |   1.00x |       100% |
+| Parallel (multiprocessing) |       8 |     2.08 |   4.56x |        57% |
+| Threading                  |       8 |     9.55 |   0.99x |        12% |
 
 ### Scaling test (from `python-app/scaling_results.csv`)
 
 | Workers | Time (s) | Speedup | Efficiency |
-|--------:|---------:|--------:|-----------:|
-| 1       | 9.54     | 0.99x   | 99%        |
-| 2       | 4.80     | 1.97x   | 99%        |
-| 4       | 2.58     | 3.67x   | 92%        |
-| 8       | 2.06     | 4.60x   | 58%        |
-| 16      | 1.77     | 5.36x   | 34%        |
+| ------: | -------: | ------: | ---------: |
+|       1 |     9.54 |   0.99x |        99% |
+|       2 |     4.80 |   1.97x |        99% |
+|       4 |     2.58 |   3.67x |        92% |
+|       8 |     2.06 |   4.60x |        58% |
+|      16 |     1.77 |   5.36x |        34% |
 
 Speedup is almost perfect up to 4 workers. After that it keeps growing, but more slowly, so efficiency drops. The main causes:
 
@@ -158,26 +161,26 @@ The Karp–Flatt metric supports this: the estimated non-parallel share rose fro
 To reproduce: run `python lotto_simulator.py` from `python-app/`, enter ticket `7 14 21 28 35 42`, 20,000,000 draws and 8 workers. The seeds are fixed, so the parallel counts are the same every time.
 
 | Matches | Times hit | Expected | Difference |
-|--:|--:|--:|--:|
-| 3 | 218,702 | 218,404 | +0.1% |
-| 4 | 9,919 | 9,828 | +0.9% |
-| 5 | 162 | 154 | +5.1% |
-| 6 | 1 | 0.49 | luck |
+| ------: | --------: | -------: | ---------: |
+|       3 |   218,702 |  218,404 |      +0.1% |
+|       4 |     9,919 |    9,828 |      +0.9% |
+|       5 |       162 |      154 |      +5.1% |
+|       6 |         1 |     0.49 |       luck |
 
 ## Key numbers and sources
 
 Every number on the website comes from `web/src/lib/lotto.js` (or `web/src/data/benchmark.json` for the Python results), and `npm run check:numbers` checks them against this table.
 
-| Number | Value | How it is derived | Source |
-| --- | --- | --- | --- |
-| Ticket price | ₱25 per play | PCSO price since Feb 1, 2026 (was ₱20) | [Philstar](https://www.philstar.com/nation/2026/01/30/2504396/lotto-ticket-prices-now-p25) |
-| Minimum 6/58 jackpot | ₱75,000,000 | PCSO minimum since Feb 1, 2026 | [Philstar](https://www.philstar.com/nation/2026/02/01/2504865/higher-minimum-pcso-lotto-prizes-start-today) |
-| Jackpot odds | 1 in 40,475,358 | C(58,6) | [Inquirer](https://newsinfo.inquirer.net/1041213/7-things-you-should-know-about-the-lotto) |
-| Expected spend for one jackpot | ₱1,011,883,950 | 40,475,358 × ₱25 | Calculated |
-| Expected wait, 1 ticket per draw | ≈ 259,000 years | 40,475,358 ÷ 156 draws a year (Tue, Fri, Sun) | Schedule from [Rappler](https://www.rappler.com/?p=213802), 2018 (to be confirmed for 2026) |
-| Expected wait, 1 ticket a day | ≈ 110,900 years | 40,475,358 ÷ 365 | Calculated (used in the Python app) |
-| Odds of 3 or more matches | ≈ 1 in 88 | (442,000 + 19,890 + 312 + 1) ÷ 40,475,358 | Calculated |
-| Python benchmark | 4.56× at 8 workers, 5.36× at 16 | Fastest of 3 runs, 5,000,000 draws, i5-13450HX | Results above |
+| Number                           | Value                           | How it is derived                              | Source                                                                                                      |
+| -------------------------------- | ------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Ticket price                     | ₱25 per play                    | PCSO price since Feb 1, 2026 (was ₱20)         | [Philstar](https://www.philstar.com/nation/2026/01/30/2504396/lotto-ticket-prices-now-p25)                  |
+| Minimum 6/58 jackpot             | ₱75,000,000                     | PCSO minimum since Feb 1, 2026                 | [Philstar](https://www.philstar.com/nation/2026/02/01/2504865/higher-minimum-pcso-lotto-prizes-start-today) |
+| Jackpot odds                     | 1 in 40,475,358                 | C(58,6)                                        | [Inquirer](https://newsinfo.inquirer.net/1041213/7-things-you-should-know-about-the-lotto)                  |
+| Expected spend for one jackpot   | ₱1,011,883,950                  | 40,475,358 × ₱25                               | Calculated                                                                                                  |
+| Expected wait, 1 ticket per draw | ≈ 259,000 years                 | 40,475,358 ÷ 156 draws a year (Tue, Fri, Sun)  | Schedule from [Rappler](https://www.rappler.com/?p=213802), 2018 (to be confirmed for 2026)                 |
+| Expected wait, 1 ticket a day    | ≈ 110,900 years                 | 40,475,358 ÷ 365                               | Calculated (used in the Python app)                                                                         |
+| Odds of 3 or more matches        | ≈ 1 in 88                       | (442,000 + 19,890 + 312 + 1) ÷ 40,475,358      | Calculated                                                                                                  |
+| Python benchmark                 | 4.56× at 8 workers, 5.36× at 16 | Fastest of 3 runs, 5,000,000 draws, i5-13450HX | Results above                                                                                               |
 
 ## Project structure
 
