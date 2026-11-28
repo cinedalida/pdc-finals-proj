@@ -1,5 +1,7 @@
 # LuckCheck: Parallel Lotto Odds Simulator (6/58)
 
+![LuckCheck Web landing page: "Get a chance to win ₱75,000,000"](docs/banner.png)
+
 LuckCheck simulates millions of 6/58 lotto draws to show how unlikely it is to win. It comes in two parts:
 
 - **LuckCheck Web** (`web/`): a fake lotto site that baits you into betting, then shows you, with a live parallel simulation, that you will almost never win. It runs entirely in the browser and uses Web Workers for the parallel demo. Its goal is to discourage gambling.
@@ -14,6 +16,22 @@ LuckCheck simulates millions of 6/58 lotto draws to show how unlikely it is to w
 **Powerpoint Presentation:** [\[Dalida, Escander, Trance\] LuckCheck – Parallel Lotto Odds Simulator](https://docs.google.com/presentation/d/1VScCa20yzj3L8YkToqJSsw05OgpNsOKsOLdyNduPdUI/edit?usp=sharing)
 
 > LuckCheck is a school project with a fictional brand. It is not a real lottery, takes no payments and collects no data of its own (it only loads fonts from Google Fonts).
+
+## How to check this project
+
+Please try both parts:
+
+1. **Python app (the parallel computation).** It is just two files in `python-app/`, with no extra packages to install.
+
+   ```bash
+   cd python-app
+   python lotto_simulator.py     # check the terminal output
+   python luck_check_gui.py      # visual demo
+   ```
+
+   `lotto_simulator.py` prints everything to the **terminal**: the sequential, parallel and threading times, the speedup and efficiency, the simulated vs. real odds, and the scaling test across 1–16 workers. A full run takes about 4–5 minutes (see [How to run it](#how-to-run-it-1) for a quicker demo setting). `luck_check_gui.py` shows the same simulation with a progress bar per worker and a speedup chart.
+
+2. **Web version (the integration).** Open [luckcheck.vercel.app](https://luckcheck.vercel.app/), or run it locally (see [How to run it](#how-to-run-it)). Play a round, then open **How it works** to see the parallel simulation run live in the browser with Web Workers, next to the official Python benchmark.
 
 ## LuckCheck Web
 
@@ -47,14 +65,6 @@ Other scripts:
 | `npm run check:numbers` | Check every number in `src/lib/lotto.js` and `src/data/benchmark.json` against the sources below |
 
 > On Windows with Smart App Control turned on, unsigned native build tools are blocked. That's why `web/package.json` uses Vite 7 with `esbuild-wasm` and `@rollup/wasm-node` (via npm `overrides`). They behave the same, just a little slower.
-
-### Deploying to Vercel
-
-1. Push the repository to GitHub.
-2. In Vercel, import the repository and set **Root Directory** to `web`.
-3. Vercel detects Vite: build command `npm run build`, output directory `dist`. No `vercel.json` is needed, because the screens are switched with app state, not URLs.
-
-Everything runs in the visitor's browser, so the free plan is enough. The Python code is not deployed: Vercel functions have no shared memory for `multiprocessing` and only 1 vCPU on the free plan.
 
 ### How the live parallel demo works
 
@@ -190,7 +200,8 @@ Every number on the website comes from `web/src/lib/lotto.js` (or `web/src/data/
 │   ├── lotto_simulator.py      # core simulation and command-line program
 │   ├── luck_check_gui.py       # Tkinter GUI built on top of lotto_simulator.py
 │   └── scaling_results.csv     # output of the scaling test
-├── web/                        # LuckCheck Web (React + Vite), the Vercel root
+├── docs/banner.png             # README banner (landing page screenshot)
+├── web/                        # LuckCheck Web (React + Vite)
 │   ├── index.html
 │   ├── package.json
 │   ├── vite.config.js
