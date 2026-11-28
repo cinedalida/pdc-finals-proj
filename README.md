@@ -116,6 +116,8 @@ Each method is timed 3 times with a 5-second cooldown before each run, and the f
 
 **GUI version.** Keep `lotto_simulator.py` in the same folder (`python-app/`), because the GUI reuses its functions.
 
+![LuckCheck Tkinter GUI after a single draw and a 5,000,000-draw run with 8 workers](docs/gui.png)
+
 - **Draw once** plays a single animated draw. Matching balls turn gold.
 - **Run simulation** runs the sequential and parallel versions, shows a live progress bar for each worker, then fills in the odds table and the speedup chart.
 
