@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { INTRO_MS } from '../lib/lotto.js'
+import { playIntro } from '../lib/sound.js'
 
 const DOTS = [
   ['var(--lc-blue)', '0s'],
@@ -21,10 +22,15 @@ export default function Intro({ onDone }) {
 
   useEffect(() => {
     overlayRef.current?.focus()
+    // The jingle stops with the intro, whether it ends or is skipped.
+    const stopSound = playIntro()
     // The curtain's own animationend ends the intro; this timer is the fallback
     // (INTRO_MS = .lc-overlay delay 3.1 s + duration .7 s in animations.css).
     const timer = setTimeout(() => doneRef.current(false), INTRO_MS)
-    return () => clearTimeout(timer)
+    return () => {
+      clearTimeout(timer)
+      stopSound()
+    }
   }, [])
 
   const skip = () => doneRef.current(true)

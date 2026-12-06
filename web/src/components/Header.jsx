@@ -1,3 +1,5 @@
+import { setMuted, useMuted } from '../lib/sound.js'
+
 // Site header from the design canvas: three-ball logo, wordmark, "How it works" button.
 // Landing (Main.dc.html) shows a help icon; the game pages (Play.dc.html) pass `play`,
 // which drops the icon and lets the lose screen recolor the bar and add a badge.
@@ -10,6 +12,7 @@ export default function Header({
   bg = 'var(--lc-blue-dark)',
   line = 'var(--lc-yellow)',
 }) {
+  const muted = useMuted()
   return (
     <header
       inert={inert}
@@ -52,6 +55,8 @@ export default function Header({
           </div>
         )}
       </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <SoundToggle muted={muted} />
       {onBack ? (
         // How it works page (HowItWorks.dc.html): yellow "Back to the game" pill
         <button
@@ -108,6 +113,38 @@ export default function Header({
         How it works
       </button>
       )}
+      </div>
     </header>
+  )
+}
+
+// Speaker button: turns the game's sound effects on and off (remembered between visits).
+function SoundToggle({ muted }) {
+  return (
+    <button
+      type="button"
+      onClick={() => setMuted(!muted)}
+      aria-pressed={!muted}
+      aria-label="Sound effects"
+      title={muted ? 'Turn sound on' : 'Turn sound off'}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: 44,
+        height: 44,
+        borderRadius: '50%',
+        border: '2px solid var(--lc-yellow)',
+        background: 'transparent',
+        color: 'var(--lc-yellow)',
+        cursor: 'pointer',
+        padding: 0,
+      }}
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9H4z" />
+        {muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13" />}
+      </svg>
+    </button>
   )
 }

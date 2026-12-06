@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Header from './Header.jsx'
+import { sfx } from '../lib/sound.js'
 import Intro from './Intro.jsx'
 import { HERO_BALL_NUMBERS, JACKPOT_MIN, MAX_NUMBER, MIN_AGE, MIN_NUMBER, PICK, TICKET_PRICE, formatPeso } from '../lib/lotto.js'
 import { prefersReducedMotion } from '../lib/motion.js'
@@ -164,7 +165,10 @@ export default function Landing({ go, introOn, setIntroOn }) {
           <button
             type="button"
             className="lc-cta"
-            onClick={() => go('picker')}
+            onClick={() => {
+              sfx.click()
+              go('picker')
+            }}
             style={{
               marginTop: 28,
               display: 'inline-flex',
